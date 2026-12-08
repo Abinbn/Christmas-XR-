@@ -1,0 +1,6 @@
+{
+  "name": "Hearth & Pine XR",
+  "description": "A festive 3D Christmas decorating sandbox in WebXR and Three.js with swaying physics ornaments, animated fairy lights, spatial carol chimes, AR passthrough, and shareable room codes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
