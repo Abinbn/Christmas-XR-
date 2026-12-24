@@ -26,6 +26,7 @@ npm install
 npm run dev        # http://localhost:3000
 npm run build      # production build in dist/
 npm run lint       # tsc --noEmit
+npm test           # vitest unit tests (share-code codec)
 ```
 
 Desktop testing needs no headset: open the dev server and you get the full sandbox with mouse and keyboard. To test hand tracking or passthrough you need a WebXR-capable browser on the target device.
@@ -40,12 +41,16 @@ Desktop testing needs no headset: open the dev server and you get the full sandb
 
 About 7,500 lines of TypeScript. The ornament manager is the heaviest piece: grabbing, anchor snapping, the damped pendulum that makes a bauble swing, and the rigid-body lifecycle.
 
-`package.json` still carries dependencies from the template this started as — `lit`, `@pmndrs/uikit`, `@sparkjsdev/spark`, `@mediapipe/tasks-audio`, `@mediapipe/tasks-vision`, `openai`, `three-mesh-bvh`, `three-pathfinding` and `@google/genai` are not imported anywhere in `src/`. Worth pruning.
+Direct dependencies are kept to `three`, `xrblocks`, and Rapier, plus the three peers `xrblocks` *statically* imports in its own bundle (`lit`, `@pmndrs/uikit`, `@preact/signals-core` — pruning those breaks the build even though `src/` never imports them). Its remaining peers are optional (`peerDependenciesMeta`) and only loaded via dynamic `import()` for features this app doesn't use, so `openai`, `@google/genai`, MediaPipe, Spark, `three-mesh-bvh`, and `three-pathfinding` were pruned. `package-lock.json` is committed so installs are reproducible.
+
+## SEO, social previews & performance
+
+- **Social card:** `public/og-image.jpg` (1200×630, generated from `docs/screenshot.png`) is referenced by the Open Graph / Twitter meta in `index.html`, along with a canonical URL, JSON-LD structured data, `public/robots.txt`, `public/sitemap.xml`, `public/site.webmanifest`, and SVG/PNG favicons. The absolute URLs assume the production host `https://christmas-xr.vercel.app` — update them in `index.html`, `robots.txt`, and `sitemap.xml` if the domain changes. `?room=` share links are disallowed in `robots.txt` so crawlers index only the canonical root.
+- **Bundling:** `vite.config.ts` splits `three`, `xrblocks`, and Rapier into separate long-lived vendor chunks; `vercel.json` serves hashed `/assets/*` as immutable for a year. There is no webfont request — the CSS uses a local system font stack (`Google Sans` when installed locally, otherwise the platform sans).
 
 ## What I would do next
 
 - **Undo/redo.** Placement is the whole game and there is no way back except picking ornaments off again.
-- **Prune the dependencies.** Half of what is installed is never imported, and it all has to install before anyone can run this.
 - **A headset performance pass.** Ornament physics, sparkles and the fire all run per frame; on a standalone headset that is the first thing to measure.
 - **Publish rooms properly.** The curated presets are baked into the bundle and saved rooms live in `localStorage`. A tiny backend behind the room codes would let people actually share and browse each other's trees.
 - **Teach the hands.** Pinch-to-grab is not obvious the first time. A short first-run prompt would save people the discovery phase.
