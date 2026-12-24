@@ -1,0 +1,31 @@
+{
+  "name": "Christmas XR",
+  "short_name": "Christmas XR",
+  "description": "A WebXR Christmas decorating sandbox: physics ornaments, an alpine cabin, spatial carols, and AR passthrough. Created by Abinbn and VAW Technologies.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "minimal-ui",
+  "background_color": "#0e2418",
+  "theme_color": "#0e2418",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

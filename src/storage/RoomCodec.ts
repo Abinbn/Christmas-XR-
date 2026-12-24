@@ -128,6 +128,10 @@ export function decodeRoomCode(rawInput: string): HolidayRoomState | null {
     for (let i = 0; i < Math.min(parsed.o.length, 80); i++) {
       const tuple = parsed.o[i];
       if (!Array.isArray(tuple) || tuple.length < 9) continue;
+      // The code comes from a (possibly hand-edited) URL, i.e. untrusted input:
+      // a non-numeric entry would otherwise propagate NaN into positions/scales
+      // and silently corrupt the physics bodies built from them.
+      if (!tuple.slice(0, 9).every((n) => typeof n === 'number' && Number.isFinite(n))) continue;
       const kind = ORNAMENT_KINDS[tuple[0]] ?? 'bauble';
       const itemTheme = THEMES[tuple[1]] ?? theme;
       const zone = ZONES[tuple[2]] ?? 'tree';
@@ -143,7 +147,7 @@ export function decodeRoomCode(rawInput: string): HolidayRoomState | null {
           Math.min(3.5, Math.max(0, tuple[4] / 1000)),
           Math.min(2, Math.max(-4, tuple[5] / 1000)),
         ],
-        yaw: tuple[6] / 100,
+        yaw: Math.min(Math.PI * 4, Math.max(-Math.PI * 4, tuple[6] / 100)),
         scale: Math.min(2, Math.max(0.5, tuple[7] / 100)),
         variant: rawVar % 10,
         ...(lit !== undefined ? {lit} : {}),

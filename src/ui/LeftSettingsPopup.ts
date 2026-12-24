@@ -115,7 +115,7 @@ export class LeftSettingsPopup {
       paddingBottom: '8px',
     });
     const title = document.createElement('span');
-    title.textContent = 'Hearth & Pine Settings';
+    title.textContent = 'Christmas XR Settings';
     Object.assign(title.style, {
       fontSize: '15px',
       fontWeight: '700',

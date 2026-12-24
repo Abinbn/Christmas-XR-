@@ -305,7 +305,7 @@ export class HudOverlay {
     this.activePaperIdx = -1;
   }
 
-  showToast(message: string) {
+  showToast(message: string, durationMs = 3600) {
     this.toastEl.textContent = message;
     this.toastEl.style.display = 'block';
     if (this.toastTimeout !== null) {
@@ -314,7 +314,7 @@ export class HudOverlay {
     this.toastTimeout = window.setTimeout(() => {
       this.toastEl.style.display = 'none';
       this.toastTimeout = null;
-    }, 3600);
+    }, durationMs);
   }
 
   dispose() {

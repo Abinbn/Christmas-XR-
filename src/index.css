@@ -1,4 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans');
+/* NOTE: no webfont @import here. "Google Sans" is not served by Google Fonts,
+   so the old @import was a render-blocking failed request on every load.
+   The stack below falls back to a locally installed Google Sans (Pixel
+   devices) and then the platform sans — zero network cost. */
 
 html,
 body {
@@ -19,6 +22,19 @@ body {
   background-position: center;
   background-repeat: no-repeat;
 }
+/* Boot/loading placeholder (see #app-loading in index.html) */
+#app-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  text-align: center;
+  padding: 1rem;
+}
+
 a {
   color: #ff0;
   text-decoration: none;

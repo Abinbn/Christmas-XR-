@@ -3,25 +3,117 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Hearth &amp; Pine XR — Festive 3D Decorating Sandbox</title>
+
+    <!-- Primary metadata -->
+    <title>Christmas XR — Festive 3D Decorating Sandbox</title>
     <meta
       name="description"
-      content="Decorate a virtual Christmas tree and crackling alpine fireplace in WebXR and Three.js with swaying physics ornaments, sparkles, spatial carol audio, AR passthrough, and shareable room codes."
+      content="Decorate a Christmas tree and crackling alpine fireplace in WebXR and Three.js, with swaying Rapier3D physics ornaments, sparkles, spatial carol audio, AR passthrough, and shareable room codes. Works on desktop, Quest, and AR-capable Android."
     />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="Abinbn and VAW Technologies" />
+    <meta name="creator" content="Abinbn and VAW Technologies" />
+    <meta name="publisher" content="VAW Technologies" />
     <meta
-      property="og:title"
-      content="Hearth &amp; Pine XR — Festive 3D Decorating Sandbox"
+      name="keywords"
+      content="WebXR, Christmas tree decorator, 3D Christmas sandbox, Three.js, AR passthrough, hand tracking, virtual Christmas tree, holiday decorating game, Quest XR"
     />
+    <meta name="theme-color" content="#0e2418" />
+    <meta name="application-name" content="Christmas XR" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://christmas-xr.vercel.app/" />
+
+    <!-- Open Graph (Facebook, LinkedIn, WhatsApp, Discord, Slack previews) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Christmas XR" />
+    <meta property="og:url" content="https://christmas-xr.vercel.app/" />
+    <meta property="og:title" content="Christmas XR — Festive 3D Decorating Sandbox" />
     <meta
       property="og:description"
-      content="Decorate a virtual Christmas tree and crackling alpine fireplace in WebXR and Three.js with swaying physics ornaments, sparkles, spatial carol audio, AR passthrough, and shareable room codes."
+      content="Hang physics ornaments on a virtual Christmas tree, light the hearth, and step inside your own alpine cabin — in WebXR, AR passthrough, or plain desktop. Share your decorated room with a link."
     />
-    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://christmas-xr.vercel.app/og-image.jpg" />
+    <meta property="og:image:secure_url" content="https://christmas-xr.vercel.app/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A snow-covered winter cabin at night: a decorated Christmas tree with lights and presents beside a crackling stone fireplace, with snowy mountains outside the window"
+    />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X card -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Christmas XR — Festive 3D Decorating Sandbox" />
+    <meta
+      name="twitter:description"
+      content="Decorate a virtual Christmas tree with physics ornaments, spatial carol audio, and AR passthrough. Share your room with a link."
+    />
+    <meta name="twitter:image" content="https://christmas-xr.vercel.app/og-image.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="A snow-covered winter cabin at night: a decorated Christmas tree with lights and presents beside a crackling stone fireplace, with snowy mountains outside the window"
+    />
+
+    <!-- Icons & PWA manifest (all generated locally, no external requests) -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" type="image/png" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Structured data for search engines -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Christmas XR",
+        "url": "https://christmas-xr.vercel.app/",
+        "description": "A WebXR Christmas decorating sandbox: an alpine cabin, a tree with real physics ornaments, hand tracking, and an AR passthrough toggle that puts the tree in your room.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web browser (desktop, Meta Quest, AR-capable Android)",
+        "browserRequirements": "Requires WebGL2; hand tracking and AR passthrough require a WebXR-capable browser.",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+        "isAccessibleForFree": true,
+        "author": [{"@type": "Person", "name": "Abinbn"}, {"@type": "Organization", "name": "VAW Technologies"}],
+        "creator": [{"@type": "Person", "name": "Abinbn"}, {"@type": "Organization", "name": "VAW Technologies"}],
+        "publisher": {"@type": "Organization", "name": "VAW Technologies"},
+        "image": "https://christmas-xr.vercel.app/og-image.jpg",
+        "featureList": [
+          "Physics ornaments that hang, swing, and settle on tree branches",
+          "Hand-tracking pinch-to-grab with controller support",
+          "AR passthrough mode for decorating in your real room",
+          "Three room themes and four fairy-light patterns",
+          "Spatial Web Audio carols, fire crackle, and ornament chimes",
+          "Shareable room codes encoded in the URL"
+        ]
+      }
+    </script>
+
     <link rel="stylesheet" href="/src/index.css" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown instantly while the (large) XR bundle loads; removed by
+           src/index.ts before the scene mounts. Also the first thing a
+           user / crawler without WebGL sees instead of a blank page. -->
+      <div id="app-loading" role="status" aria-live="polite">
+        <p>🎄 Loading Christmas XR…</p>
+        <p><small>Building the cabin, hanging the ornaments.</small></p>
+      </div>
+    </div>
+    <noscript>
+      <main style="max-width: 42rem; margin: 4rem auto; padding: 0 1rem; line-height: 1.6">
+        <h1>Christmas XR — Festive 3D Decorating Sandbox</h1>
+        <p>
+          A WebXR Christmas decorating sandbox in Three.js: an alpine cabin, a Christmas tree
+          with real physics ornaments, hand tracking, spatial carol audio, and an AR passthrough
+          mode that puts the tree in your real room. Decorated rooms are shareable by link.
+        </p>
+        <p>JavaScript is required to step inside the cabin. Please enable it and reload.</p>
+        <p><small>Created by Abinbn and VAW Technologies.</small></p>
+      </main>
+    </noscript>
     <script type="module" src="/src/index.ts"></script>
   </body>
 </html>

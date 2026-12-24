@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const POOL_SIZE = 110;
+const DEFAULT_POOL_SIZE = 110;
 const _dummy = new THREE.Object3D();
 const _color = new THREE.Color();
 
@@ -8,23 +8,36 @@ export class SparkleSystem extends THREE.Group {
   private mesh: THREE.InstancedMesh;
   private geo: THREE.BufferGeometry;
   private mat: THREE.Material;
+  private readonly poolSize: number;
 
-  private active = new Uint8Array(POOL_SIZE);
-  private posX = new Float32Array(POOL_SIZE);
-  private posY = new Float32Array(POOL_SIZE);
-  private posZ = new Float32Array(POOL_SIZE);
-  private velX = new Float32Array(POOL_SIZE);
-  private velY = new Float32Array(POOL_SIZE);
-  private velZ = new Float32Array(POOL_SIZE);
-  private age = new Float32Array(POOL_SIZE);
-  private life = new Float32Array(POOL_SIZE);
-  private baseScale = new Float32Array(POOL_SIZE);
+  private active: Uint8Array;
+  private posX: Float32Array;
+  private posY: Float32Array;
+  private posZ: Float32Array;
+  private velX: Float32Array;
+  private velY: Float32Array;
+  private velZ: Float32Array;
+  private age: Float32Array;
+  private life: Float32Array;
+  private baseScale: Float32Array;
   private cursor = 0;
   private activeCount = 0;
 
-  constructor() {
+  /** @param poolSize particle budget — smaller on mobile/low-end devices. */
+  constructor(poolSize: number = DEFAULT_POOL_SIZE) {
     super();
     this.name = 'Placement Sparkle FX';
+    this.poolSize = Math.max(8, Math.floor(poolSize));
+    this.active = new Uint8Array(this.poolSize);
+    this.posX = new Float32Array(this.poolSize);
+    this.posY = new Float32Array(this.poolSize);
+    this.posZ = new Float32Array(this.poolSize);
+    this.velX = new Float32Array(this.poolSize);
+    this.velY = new Float32Array(this.poolSize);
+    this.velZ = new Float32Array(this.poolSize);
+    this.age = new Float32Array(this.poolSize);
+    this.life = new Float32Array(this.poolSize);
+    this.baseScale = new Float32Array(this.poolSize);
     (this as THREE.Object3D & {xb?: {pointerEvents: 'none'}}).xb = {
       pointerEvents: 'none',
     };
@@ -41,10 +54,10 @@ export class SparkleSystem extends THREE.Group {
       depthWrite: false,
     });
 
-    this.mesh = new THREE.InstancedMesh(this.geo, this.mat, POOL_SIZE);
+    this.mesh = new THREE.InstancedMesh(this.geo, this.mat, this.poolSize);
     this.mesh.frustumCulled = false;
 
-    for (let i = 0; i < POOL_SIZE; i++) {
+    for (let i = 0; i < this.poolSize; i++) {
       _dummy.scale.setScalar(0);
       _dummy.updateMatrix();
       this.mesh.setMatrixAt(i, _dummy.matrix);
@@ -59,7 +72,7 @@ export class SparkleSystem extends THREE.Group {
   emitBurst(worldPos: THREE.Vector3, colorHex = 0xffd97d, count = 22) {
     for (let n = 0; n < count; n++) {
       const idx = this.cursor;
-      this.cursor = (this.cursor + 1) % POOL_SIZE;
+      this.cursor = (this.cursor + 1) % this.poolSize;
 
       if (!this.active[idx]) {
         this.active[idx] = 1;
@@ -90,7 +103,7 @@ export class SparkleSystem extends THREE.Group {
   update(dt: number, elapsed: number) {
     if (this.activeCount === 0) return;
     let anyUpdated = false;
-    for (let i = 0; i < POOL_SIZE; i++) {
+    for (let i = 0; i < this.poolSize; i++) {
       if (!this.active[i]) continue;
       anyUpdated = true;
       this.age[i] += dt;

@@ -433,7 +433,7 @@ export class HolidayStudioUI extends xb.Script {
       },
       children: [
         new xb.UIText({
-          text: 'Hearth & Pine Studio',
+          text: 'Christmas XR Studio',
           style: {fontSize: 24, fontWeight: 'bold', color: '#ffffff'},
         }),
         this.countBadge,

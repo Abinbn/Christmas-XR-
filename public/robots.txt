@@ -1,0 +1,8 @@
+# Hearth & Pine XR — https://christmas-xr.vercel.app/
+# The app is a single-page WebXR experience; every ?room= share link renders
+# the same cabin, so only the canonical root URL is offered up for indexing.
+User-agent: *
+Allow: /
+Disallow: /*?room=*
+
+Sitemap: https://christmas-xr.vercel.app/sitemap.xml
