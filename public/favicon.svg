@@ -1,12 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="14" fill="#0e2418"/>
+  <!-- snow drift the tree stands in -->
+  <ellipse cx="32" cy="56" rx="21" ry="5" fill="#eaf3fb"/>
   <!-- star topper -->
-  <path fill="#e5b84b" d="M32 6l2.2 5.1 5.5.5-4.2 3.7 1.3 5.4-4.8-2.9-4.8 2.9 1.3-5.4-4.2-3.7 5.5-.5z"/>
-  <!-- tree tiers -->
-  <path fill="#1e6b3c" d="M32 17l8 10h-4.5l7 9H21.5l7-9H24z"/>
-  <rect x="29.5" y="36" width="5" height="8" rx="1" fill="#7a4a21"/>
+  <path fill="#e5b84b" d="M32 3.5l2.6 5.9 6.4.6-4.8 4.3 1.5 6.2-5.7-3.3-5.7 3.3 1.5-6.2-4.8-4.3 6.4-.6z"/>
+  <!-- tree: three bold tiers filling the frame so it reads at 16px -->
+  <path fill="#1e6b3c" d="M32 15l7.5 10H24.5z"/>
+  <path fill="#237a44" d="M32 24l10.5 13H21.5z"/>
+  <path fill="#1e6b3c" d="M32 33l13.5 16H18.5z"/>
+  <rect x="29" y="48" width="6" height="7" rx="1" fill="#7a4a21"/>
+  <!-- garland swoops -->
+  <path d="M24 27q8 4.5 16 0" fill="none" stroke="#e5b84b" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M20.5 40q11.5 6 23 0" fill="none" stroke="#e5b84b" stroke-width="1.8" stroke-linecap="round"/>
   <!-- baubles -->
-  <circle cx="28" cy="26" r="2.4" fill="#b81d24"/>
-  <circle cx="36.5" cy="30" r="2.4" fill="#e5b84b"/>
-  <circle cx="30" cy="33" r="2.2" fill="#f2e3c6"/>
+  <circle cx="32" cy="21.5" r="2.3" fill="#d42a31"/>
+  <circle cx="27" cy="33" r="2.5" fill="#f2e3c6"/>
+  <circle cx="37.5" cy="35" r="2.5" fill="#d42a31"/>
+  <circle cx="32" cy="43.5" r="2.6" fill="#e5b84b"/>
+  <circle cx="24.5" cy="45" r="2.2" fill="#d42a31"/>
+  <circle cx="39.5" cy="45.5" r="2.2" fill="#f2e3c6"/>
 </svg>

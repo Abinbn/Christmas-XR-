@@ -21,8 +21,12 @@ export const BOX_YAW = 0.36;
 export const DINING_TABLE_POS = [1.68, 0, 0.38] as const;
 export const DINING_TABLE_YAW = -0.22;
 
+// NOTE: the two legacy keys below intentionally keep their original
+// 'hearth_and_pine_*' names — renaming them would wipe existing users'
+// saved rooms and audio prefs. New keys use the current site name.
 export const STORAGE_SAVED_ROOMS_KEY = 'hearth_and_pine_saved_rooms_v1';
 export const STORAGE_AUDIO_PREFS_KEY = 'hearth_and_pine_audio_prefs_v1';
+export const STORAGE_TUTORIAL_SEEN_KEY = 'christmas_xr_tutorial_seen_v1';
 
 export const THEME_CONFIGS: Record<HolidayThemeId, ThemePaletteConfig> = {
   classic: {

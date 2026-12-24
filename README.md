@@ -1,10 +1,12 @@
-# Hearth & Pine XR
+# Christmas XR
+
+[![CI](https://github.com/Abinbn/Christmas-XR-/actions/workflows/ci.yml/badge.svg)](https://github.com/Abinbn/Christmas-XR-/actions/workflows/ci.yml)
 
 A WebXR Christmas decorating sandbox: an alpine cabin, a tree with real physics ornaments, hand tracking, and an AR passthrough toggle that puts the tree in your room.
 
-![Hearth & Pine XR running in the browser](docs/screenshot.png)
+![Christmas XR running in the browser](docs/screenshot.png)
 
-**[Live demo](https://christmas-xr.vercel.app)** — desktop works with keyboard and mouse. Hand tracking and AR passthrough need a WebXR browser (a Quest headset, or Chrome on an AR-capable Android phone).
+**[Live demo](https://christmas-xr.vercel.app)** · Created by **Abinbn** and **VAW Technologies**. — desktop works with keyboard and mouse. Hand tracking and AR passthrough need a WebXR browser (a Quest headset, or Chrome on an AR-capable Android phone).
 
 ## What it does
 
@@ -45,12 +47,13 @@ Direct dependencies are kept to `three`, `xrblocks`, and Rapier, plus the three 
 
 ## SEO, social previews & performance
 
-- **Social card:** `public/og-image.jpg` (1200×630, generated from `docs/screenshot.png`) is referenced by the Open Graph / Twitter meta in `index.html`, along with a canonical URL, JSON-LD structured data, `public/robots.txt`, `public/sitemap.xml`, `public/site.webmanifest`, and SVG/PNG favicons. The absolute URLs assume the production host `https://christmas-xr.vercel.app` — update them in `index.html`, `robots.txt`, and `sitemap.xml` if the domain changes. `?room=` share links are disallowed in `robots.txt` so crawlers index only the canonical root.
-- **Bundling:** `vite.config.ts` splits `three`, `xrblocks`, and Rapier into separate long-lived vendor chunks; `vercel.json` serves hashed `/assets/*` as immutable for a year. There is no webfont request — the CSS uses a local system font stack (`Google Sans` when installed locally, otherwise the platform sans).
+- **Social card:** `public/og-image.jpg` (1200×630 — a generated snowy winter-cabin scene with the tree and fireplace, branded “Christmas XR · by Abinbn & VAW Technologies”) is referenced by the Open Graph / Twitter meta in `index.html`, along with a canonical URL, JSON-LD structured data, `public/robots.txt`, `public/sitemap.xml`, `public/site.webmanifest`, and SVG/PNG favicons. The absolute URLs assume the production host `https://christmas-xr.vercel.app` — update them in `index.html`, `robots.txt`, and `sitemap.xml` if the domain changes. `?room=` share links are disallowed in `robots.txt` so crawlers index only the canonical root.
+- **Bundling & lazy boot:** `vite.config.ts` splits `three`, `xrblocks`, and Rapier into separate long-lived vendor chunks; `vercel.json` serves hashed `/assets/*` as immutable for a year. `src/index.ts` is a tiny entry that paints the loading placeholder first, then dynamically imports xrblocks + Rapier + the cabin in parallel. There is no webfont request — the CSS uses a local system font stack (`Google Sans` when installed locally, otherwise the platform sans).
+- **Headset & handset performance tiers** (`src/perf/deviceProfile.ts`): desktop / mobile-phone / low-end profiles pick a pixel-ratio cap, shadow-map size, anisotropy, sparkle pool, and physics rate (45 Hz desktop & headset browsers, 30 Hz handsets). On top of that, a runtime scaler in `HolidaySandbox.update()` watches the smoothed frame time and steps the pixel ratio down if a device keeps missing ~26 ms — paused while presenting in XR, where the headset runtime owns the framebuffer scale. To profile on a Quest: enable USB debugging, run `adb shell dumpsys gfxinfo`, or open `chrome://inspect` on the headset browser and watch the frame-time graph in the Performance panel.
+- **First-run tutorial:** a one-time three-step toast sequence (`maybeShowFirstRunTutorial` in `src/HolidaySandbox.ts`, gated by a `localStorage` flag) teaches pinch-or-click-drag to grab, release-to-hang, and the basic movement keys. Stored-data keys from before the Christmas XR rename (`hearth_and_pine_*`, the `HPR1.` share-code prefix) are intentionally unchanged so saved rooms and shared links keep working.
+- **CI:** `.github/workflows/ci.yml` runs typecheck, unit tests, and a production build (plus SEO-artifact spot checks) on every push and pull request.
 
 ## What I would do next
 
 - **Undo/redo.** Placement is the whole game and there is no way back except picking ornaments off again.
-- **A headset performance pass.** Ornament physics, sparkles and the fire all run per frame; on a standalone headset that is the first thing to measure.
 - **Publish rooms properly.** The curated presets are baked into the bundle and saved rooms live in `localStorage`. A tiny backend behind the room codes would let people actually share and browse each other's trees.
-- **Teach the hands.** Pinch-to-grab is not obvious the first time. A short first-run prompt would save people the discovery phase.

@@ -1,9 +1,9 @@
 {
-  "name": "hearth-and-pine-xr",
+  "name": "christmas-xr",
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Hearth & Pine XR — a WebXR / Three.js Christmas decorating sandbox with Rapier3D physics ornaments and shareable room codes.",
+  "description": "Christmas XR — a WebXR / Three.js Christmas decorating sandbox with Rapier3D physics ornaments and shareable room codes. Created by Abinbn and VAW Technologies.",
   "engines": {
     "node": ">=20"
   },
@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@dimforge/rapier3d-simd-compat": "^0.19.3",
-    "@pmndrs/uikit": "^1.0.78",
+    "@pmndrs/uikit": "1.0.77",
     "@preact/signals-core": "^1.15.0",
     "lit": "^3.3.3",
     "three": "~0.186.0",

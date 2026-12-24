@@ -1,23 +1,54 @@
-import RAPIER from '@dimforge/rapier3d-simd-compat';
-import * as xb from 'xrblocks';
-import {HolidaySandbox} from './HolidaySandbox.ts';
+import {getDeviceProfile} from './perf/deviceProfile.ts';
 
-document.addEventListener('DOMContentLoaded', () => {
-  // The boot placeholder in index.html has done its job; hand #root to xrblocks.
-  document.getElementById('app-loading')?.remove();
+/**
+ * Lazy boot: this entry chunk is tiny, so the browser can parse the HTML,
+ * paint the loading placeholder in index.html, and only then download the
+ * heavyweight pieces (xrblocks, Rapier physics, the whole cabin) in
+ * parallel. Previously all of those were static imports, blocking first
+ * paint behind ~4 MB of JS download+parse on every cold visit.
+ */
+async function boot(): Promise<void> {
+  const loadingEl = document.getElementById('app-loading');
+  const setLoadingText = (text: string) => {
+    const el = loadingEl ?? document.getElementById('app-loading');
+    if (el) el.querySelector('p')!.textContent = text;
+  };
 
+  setLoadingText('🎄 Loading Christmas XR…');
+  const [xb, rapierModule, sandboxModule] = await Promise.all([
+    import('xrblocks'),
+    import('@dimforge/rapier3d-simd-compat'),
+    import('./HolidaySandbox.ts'),
+  ]);
+
+  setLoadingText('🛠 Hanging the ornaments…');
   const options = new xb.Options();
-  options.setAppTitle('Hearth & Pine XR');
+  options.setAppTitle('Christmas XR');
   options.setAppDescription(
-    'Decorate a cozy alpine Christmas tree and fireplace with Rapier3D physics ornaments, unboxing crate, interactive hearth & candles, and dining guide.'
+    'Decorate a cozy alpine Christmas tree and fireplace with Rapier3D physics ornaments, unboxing crate, interactive hearth & candles, and dining guide. Created by Abinbn and VAW Technologies.',
   );
   options.enableHands();
   options.hands.visualization = true;
   options.enableReticles();
-  options.physics.RAPIER = RAPIER;
-  options.physics.fps = 45;
+  options.physics.RAPIER = rapierModule.default;
+  // Handsets / low-end devices step physics at 30 Hz; desktop and headset
+  // browsers keep the smoother 45 Hz (see src/perf/deviceProfile.ts).
+  options.physics.fps = getDeviceProfile().physicsFps;
   options.physics.worldStep = true;
 
-  xb.add(new HolidaySandbox());
+  // The scene is about to mount over #root — retire the placeholder.
+  document.getElementById('app-loading')?.remove();
+  xb.add(new sandboxModule.HolidaySandbox());
   void xb.init(options);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  boot().catch((error) => {
+    console.error('Christmas XR failed to load:', error);
+    const el = document.getElementById('app-loading');
+    if (el) {
+      el.querySelector('p')!.textContent =
+        '🎄 Christmas XR could not be loaded. Please check your connection and reload.';
+    }
+  });
 });

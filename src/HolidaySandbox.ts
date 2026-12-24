@@ -7,6 +7,7 @@ import {
   INSTRUCTION_PAPERS,
   ROOM_LIGHTING_MODES,
   STORAGE_AUDIO_PREFS_KEY,
+  STORAGE_TUTORIAL_SEEN_KEY,
   THEME_CONFIGS,
 } from './constants.ts';
 import {CabinEnvironment} from './environment/CabinEnvironment.ts';
@@ -15,6 +16,7 @@ import {DiningSet} from './environment/DiningSet.ts';
 import {FIRE_INTENSITY_LABELS, Fireplace} from './environment/Fireplace.ts';
 import {OrnamentBox} from './environment/OrnamentBox.ts';
 import {SparkleSystem} from './fx/SparkleSystem.ts';
+import {getDeviceProfile} from './perf/deviceProfile.ts';
 import {OrnamentFactory} from './ornaments/OrnamentFactory.ts';
 import {OrnamentManager} from './ornaments/OrnamentManager.ts';
 import {PlayerLocomotion} from './player/PlayerLocomotion.ts';
@@ -71,6 +73,9 @@ export class HolidaySandbox extends xb.Script {
   private hud!: HudOverlay;
 
   private envTexture: THREE.Texture | null = null;
+  private frameEmaMs = 16;
+  private perfCheckSeconds = 0;
+  private tutorialTimers: ReturnType<typeof setTimeout>[] = [];
   private vrFog = new THREE.FogExp2(0x162235, 0.042);
   private vrBgColor = new THREE.Color(0x162235);
   private hemiLight: THREE.HemisphereLight | null = null;
@@ -138,7 +143,7 @@ export class HolidaySandbox extends xb.Script {
       }
     );
 
-    this.sparkles = new SparkleSystem();
+    this.sparkles = new SparkleSystem(getDeviceProfile().sparklePoolSize);
     this.factory = new OrnamentFactory(this.textures);
 
     this.ornamentManager = new OrnamentManager(
@@ -181,16 +186,67 @@ export class HolidaySandbox extends xb.Script {
     this.loadInitialRoom();
     this.applyXRMode(false);
     this.setRoomLightingMode(this.activeRoomLighting);
+    this.maybeShowFirstRunTutorial();
+  }
+
+  /**
+   * One-time, three-step onboarding toast sequence. Pinch-to-grab is the
+   * core gesture but is not discoverable on its own, so spell it out
+   * (with the desktop click-drag equivalent) exactly once per browser.
+   */
+  private maybeShowFirstRunTutorial() {
+    try {
+      if (localStorage.getItem(STORAGE_TUTORIAL_SEEN_KEY)) return;
+      localStorage.setItem(STORAGE_TUTORIAL_SEEN_KEY, '1');
+    } catch {
+      return; // storage unavailable (private mode…) — skip rather than nag every load
+    }
+    const steps: {at: number; text: string}[] = [
+      {
+        at: 1200,
+        text: '👋 Welcome to Christmas XR! Pinch thumb + index finger — or click-drag — to grab an ornament.',
+      },
+      {
+        at: 8400,
+        text: 'Release on a branch to hang it (ornaments swing with real physics). Candles belong on the mantel.',
+      },
+      {
+        at: 15600,
+        text: 'Drag to look around · WASD to move · F to sit at the table. Love your tree? Share it with "Share & Gallery Code".',
+      },
+    ];
+    for (const step of steps) {
+      const timer = setTimeout(() => this.hud?.showToast(step.text, 6800), step.at);
+      this.tutorialTimers.push(timer);
+    }
+  }
+
+  /**
+   * Runtime backstop for handsets/headset browsers that still miss their
+   * frame budget: if the smoothed frame time stays above ~26 ms, step the
+   * pixel ratio down (floor 1). Paused while presenting in XR — there the
+   * headset runtime owns the framebuffer scale and comfort rules.
+   */
+  private adaptPixelRatio(dt: number) {
+    this.frameEmaMs = this.frameEmaMs * 0.95 + dt * 1000 * 0.05;
+    this.perfCheckSeconds += dt;
+    if (this.perfCheckSeconds < 2.5) return;
+    this.perfCheckSeconds = 0;
+    if (this.frameEmaMs <= 26) return;
+    const renderer = xb.core.renderer as THREE.WebGLRenderer | undefined;
+    if (!renderer || renderer.xr?.isPresenting) return;
+    const current = renderer.getPixelRatio();
+    if (current > 1) renderer.setPixelRatio(Math.max(1, current - 0.25));
   }
 
   private setupLightingAndEnvironment() {
     const renderer = xb.core.renderer as THREE.WebGLRenderer;
     const isSoftwareGl = detectSoftwareGl(renderer);
-    const lowHardware = (navigator.hardwareConcurrency || 4) <= 4;
+    const profile = getDeviceProfile();
 
     if ('toneMapping' in renderer) {
       renderer.setPixelRatio(
-        Math.min(window.devicePixelRatio || 1, isSoftwareGl || lowHardware ? 1 : 1.5)
+        Math.min(window.devicePixelRatio || 1, isSoftwareGl ? 1 : profile.maxPixelRatio)
       );
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.15;
@@ -200,7 +256,7 @@ export class HolidaySandbox extends xb.Script {
       renderer.shadowMap.needsUpdate = true;
       renderer.shadowMap.type = THREE.BasicShadowMap;
       const maxAniso = renderer.capabilities?.getMaxAnisotropy?.() ?? 4;
-      this.textures.applyAnisotropy(isSoftwareGl ? 1 : Math.min(maxAniso, 4));
+      this.textures.applyAnisotropy(isSoftwareGl ? 1 : Math.min(maxAniso, profile.maxAnisotropy));
 
       const pmrem = new THREE.PMREMGenerator(renderer);
       this.envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -215,7 +271,7 @@ export class HolidaySandbox extends xb.Script {
     const keyLight = new THREE.DirectionalLight(0xffe4be, 1.95);
     keyLight.position.set(-1.6, 3.4, 2.2);
     keyLight.castShadow = !isSoftwareGl;
-    keyLight.shadow.mapSize.set(512, 512);
+    keyLight.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize);
     keyLight.shadow.camera.near = 0.5;
     keyLight.shadow.camera.far = 10;
     keyLight.shadow.camera.left = -2.8;
@@ -675,7 +731,7 @@ export class HolidaySandbox extends xb.Script {
       ctx.font = '600 18px "Google Sans", sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText(
-        `Hearth & Pine XR • ${THEME_CONFIGS[this.activeTheme].label} • ${this.ornamentManager.getCount()} Ornaments`,
+        `Christmas XR • ${THEME_CONFIGS[this.activeTheme].label} • ${this.ornamentManager.getCount()} Ornaments`,
         out.width - pad - 8,
         out.height - 28
       );
@@ -739,6 +795,7 @@ export class HolidaySandbox extends xb.Script {
 
   update() {
     const dt = Math.min(xb.getDeltaTime() || 0.016, 0.05);
+    this.adaptPixelRatio(dt);
     const elapsed = xb.getElapsedTime();
 
     this.locomotion.update(dt, this.isARMode);
@@ -752,6 +809,8 @@ export class HolidaySandbox extends xb.Script {
   }
 
   dispose() {
+    for (const timer of this.tutorialTimers) clearTimeout(timer);
+    this.tutorialTimers = [];
     this.audio.dispose();
     this.leftSettings?.dispose();
     this.hud?.dispose();
